@@ -6,7 +6,7 @@ Install and configure Hono with a `tsx` dev server. Expose a single `/` route th
 
 ## Out of Scope
 
-- No shared layout or navigation (Phase 2)
+- No navigation (Phase 2)
 - No test framework setup (Vitest deferred to a later phase)
 - No database or additional routes
 - No CI/CD pipeline
@@ -18,6 +18,15 @@ Record the exact Hono version in `package.json` with no range prefix (e.g., `"ho
 
 ### Enforce strict TypeScript
 `tsconfig.json` must include `"strict": true`. This is non-negotiable from the first commit so the codebase never accumulates loose types.
+
+### Layout built from separate component files
+The page shell lives in `src/components/Layout.tsx` and is composed of three subcomponents, each in its own file with one exported component per file:
+
+- `src/components/Header.tsx` — `<Header>`
+- `src/components/Main.tsx` — `<Main>`
+- `src/components/Footer.tsx` — `<Footer>`
+
+`<Layout>` imports and renders all three. Pages pass their content to `<Layout>` as children; `<Layout>` places it inside `<Main>`, so pages never render `<Main>` themselves. Styles live in `static/style.css`, linked from `<head>` at `/static/style.css`.
 
 ## Context
 

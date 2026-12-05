@@ -39,6 +39,21 @@ HTTP status must be `200 OK`. Response body must be HTML and must contain:
 
 `tsconfig.json` must contain `"strict": true`.
 
+### 6. Layout components are in separate files
+
+These files must exist, each exporting exactly one component:
+
+- `src/components/Layout.tsx`
+- `src/components/Header.tsx`
+- `src/components/Main.tsx`
+- `src/components/Footer.tsx`
+
+`Layout.tsx` must import `Header`, `Main` and `Footer` from their own files rather than defining them inline. The home page response must contain exactly one each of `<header>`, `<main>` and `<footer>`.
+
+### 7. Stylesheet is linked and served
+
+The `<head>` must contain `<link rel="stylesheet" href="/static/style.css">`, and `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/static/style.css` must return `200`.
+
 ## Not Required
 
 - No automated tests needed for this phase

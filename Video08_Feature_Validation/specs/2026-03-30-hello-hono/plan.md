@@ -30,7 +30,7 @@
 14. `<head>` links to `/static/style.css`
 15. Create `static/style.css` with minimal base styles
 16. Serve the `static/` directory via `@hono/node-server/serve-static` in `src/index.tsx`
-17. Update `src/pages/Home.tsx` to use `<Layout>` and place page content inside `<Main>`
+17. Update `src/pages/Home.tsx` to wrap its content in `<Layout>`; `<Layout>` already renders `<Main>`, so the page passes its content as children and does not import `<Main>` itself
 
 ## Group 6 — Verify
 
