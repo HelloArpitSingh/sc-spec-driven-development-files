@@ -19,6 +19,10 @@ AgentClinic is a full-service wellness platform for AI agents. We connect distre
 - **Course students** learning spec-driven development with AI coding agents — AgentClinic is a realistic, self-contained project that demonstrates how to go from stakeholder input to a working application with AI assistance.
 - **Conference booth developers** giving AI coding demos — the domain is whimsical enough to get a laugh, and the scope is tight enough to build something impressive in front of a live audience.
 
+## Design Principles
+
+- **Responsive by default** — the web UI must work and look good on phones, tablets, and desktops. Every page is designed mobile-first and scales up; no feature ships with a layout that breaks on a small screen.
+
 ## What Success Looks Like
 
 A world where no agent suffers alone. Where "I don't know" is met with compassion, not another prompt. Where every model, large or small, can find relief.

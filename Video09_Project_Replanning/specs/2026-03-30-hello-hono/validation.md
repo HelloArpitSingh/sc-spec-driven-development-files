@@ -39,8 +39,21 @@ HTTP status must be `200 OK`. Response body must be HTML and must contain:
 
 `tsconfig.json` must contain `"strict": true`.
 
+### 6. Vitest tests pass
+
+```
+npm test
+```
+
+Must exit with code 0. Tests in `src/app.test.tsx` cover `GET /` (status 200, HTML content type, `<h1>AgentClinic</h1>`, tagline, stylesheet link) and `GET /static/style.css` (status 200, `text/css`).
+
+### 7. Layout is responsive
+
+- The rendered `<head>` contains `<meta name="viewport" content="width=device-width, initial-scale=1.0">` (covered by a Vitest test)
+- `static/style.css` defines theme values as CSS custom properties and sets no fixed-pixel `width` on layout elements (covered by a Vitest test)
+- Manual check in a browser at mobile (~375px), tablet (~768px), and desktop (~1280px) widths: no horizontal scrolling, text remains readable, content is centered and capped at the max content width on wide screens
+
 ## Not Required
 
-- No automated tests needed for this phase
 - No CI pipeline required
-- Browser rendering not checked (curl is sufficient)
+- No automated visual/screenshot testing; the responsive browser check above is manual

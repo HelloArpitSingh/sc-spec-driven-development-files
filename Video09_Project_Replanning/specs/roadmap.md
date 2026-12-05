@@ -2,6 +2,10 @@
 
 Phases are intentionally small — each one is a shippable slice of work, independently reviewable and testable.
 
+Every phase is responsive: new pages and components must work on mobile, tablet, and desktop widths (mobile-first CSS; see `specs/tech-stack.md`).
+
+Every phase is validated with Vitest: new routes, components, and data access ship with tests, and `npm run typecheck` and `npm test` must both pass before a phase is done.
+
 ---
 
 ## Phase 1 — Hello Hono ✅
@@ -12,6 +16,7 @@ Phases are intentionally small — each one is a shippable slice of work, indepe
 ## Phase 2 — Base Layout
 - Server-side JSX layout component (header, nav, main, footer)
 - Basic CSS (custom properties, reset, typography)
+- Mobile-first responsive layout with viewport meta tag and fluid spacing
 - All routes render inside the shared layout
 
 ## Phase 3 — Agent List
@@ -44,7 +49,7 @@ Phases are intentionally small — each one is a shippable slice of work, indepe
 - Mary's dashboard is now real
 
 ## Phase 9 — Polish & Accessibility
-- Responsive layout for Steve's modern-browser requirement
+- Responsive audit across all pages (mobile, tablet, desktop) for Steve's modern-browser requirement
 - Semantic HTML audit
 - Keyboard navigation and focus styles
 
