@@ -5,18 +5,19 @@ Stand up the smallest working AgentClinic server so every later phase builds on 
 
 ## Scope (in)
 - Install and configure Hono with the `tsx` dev server.
-- A single `GET /` route returning `AgentClinic is open for business`.
+- A single `GET /` route serving a minimal AgentClinic home page: a static HTML page whose `<h1>` is `AgentClinic is open for business`, with a short tagline and a few lines of inline styling.
 - Confirm TypeScript types work end-to-end.
 
 ## Out of scope (deferred)
-- Layout, JSX, and CSS (Phase 2).
+- Shared layout, JSX components, nav/header/footer, and CSS files or design system (Phase 2). The home page is a single inline HTML string and gets replaced by the Phase 2 layout.
 - Database and any other routes (Phase 3+).
 - Vitest, Prettier, and a production build/start flow. Decision: strictly roadmap only; add these in later phases.
 
 ## Decisions
 | Topic | Decision |
 |---|---|
-| Response | `text/plain`, exact body `AgentClinic is open for business` |
+| Response | `text/html` home page via `c.html(...)`; `<h1>` text is exactly `AgentClinic is open for business` |
+| Home page scope | Plain template string, inline `<style>` for typography only, no new dependencies |
 | Port | `3000`, overridable via `PORT` env var |
 | Node adapter | `@hono/node-server` (Hono's Node runtime adapter) |
 | Dev command | `npm run dev` → `tsx watch src/index.ts` |
