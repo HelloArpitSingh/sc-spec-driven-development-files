@@ -3,3 +3,18 @@
 DeepLearning SDD Course - Lesson Scripts*.md
 scripts.md
 agentclinic copy/
+
+# IDE settings
+.idea/
+
+# Dependencies and build output (any video folder)
+**/node_modules/
+**/dist/
+
+# Logs and OS junk
+*.log
+Thumbs.db
+
+# Local Claude Code settings (course skills under VideoNN/.claude/skills stay tracked)
+.claude/settings.local.json
+.claude/worktrees/
