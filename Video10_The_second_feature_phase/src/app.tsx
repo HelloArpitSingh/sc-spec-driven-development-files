@@ -9,6 +9,7 @@ import { AilmentsPage } from "./pages/Ailments.js";
 import { TherapiesPage } from "./pages/Therapies.js";
 import { AppointmentPage } from "./pages/Appointment.js";
 import { DashboardPage } from "./pages/Dashboard.js";
+import { NotFoundPage } from "./pages/NotFound.js";
 
 const parseId = (v: string): number | undefined => (/^\d+$/.test(v) ? Number(v) : undefined);
 
@@ -18,6 +19,8 @@ export function createApp(getDatabase: () => Db) {
   app.use("/static/*", serveStatic({ root: "./" }));
 
   app.get("/", (c) => c.html(<Home />));
+
+  app.notFound((c) => c.html(<NotFoundPage />, 404));
 
   const detailProps = (db: Db, agent: q.Agent) => ({
     agent,

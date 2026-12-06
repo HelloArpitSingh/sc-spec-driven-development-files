@@ -1,22 +1,25 @@
 import { Layout } from "../components/Layout.js";
 import type { Agent, Ailment, Therapist, Therapy } from "../db/queries.js";
 import type { BookingErrors } from "../db/queries.js";
+import { DataTable } from "../components/DataTable.js";
 
 export function AgentsPage({ agents }: { agents: Agent[] }) {
   return (
-    <Layout>
+    <Layout title="Agents" path="/agents">
       <h1>Agents</h1>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Name</th><th>Model</th><th>Status</th></tr></thead>
-          <tbody>
-            {agents.map((a) => (
-              <tr><td><a href={`/agents/${a.id}`}>{a.name}</a></td><td>{a.model_type}</td><td>{a.status}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <AgentsTable agents={agents} label="All agents" />
     </Layout>
+  );
+}
+
+export function AgentsTable({ agents, label }: { agents: Agent[]; label: string }) {
+  if (agents.length === 0) return <p>No agents are registered yet.</p>;
+  return (
+    <DataTable label={label} headers={["Name", "Model", "Status"]}>
+      {agents.map((a) => (
+        <tr><td><a href={`/agents/${a.id}`}>{a.name}</a></td><td>{a.model_type}</td><td>{a.status}</td></tr>
+      ))}
+    </DataTable>
   );
 }
 
@@ -30,7 +33,7 @@ export interface AgentDetailProps {
 
 export function AgentDetailPage({ agent, ailments, therapists, errors = {}, values = {} }: AgentDetailProps) {
   return (
-    <Layout>
+    <Layout title={agent.name} path="/agents">
       <h1>{agent.name}</h1>
       <dl>
         <dt>Model type</dt><dd>{agent.model_type}</dd>

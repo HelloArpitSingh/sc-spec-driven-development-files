@@ -1,13 +1,19 @@
-import {FC} from "hono/jsx";
+import type { FC } from "hono/jsx";
 
-export const Header: FC = () => (
-    <header>
-        <a class="brand" href="/">AgentClinic</a>
-        <nav aria-label="Main">
-            <a href="/agents">Agents</a>
-            <a href="/ailments">Ailments</a>
-            <a href="/therapies">Therapies</a>
-            <a href="/dashboard">Dashboard</a>
-        </nav>
-    </header>
+const links = [
+  ["/agents", "Agents"],
+  ["/ailments", "Ailments"],
+  ["/therapies", "Therapies"],
+  ["/dashboard", "Dashboard"],
+] as const;
+
+export const Header: FC<{ path?: string }> = ({ path }) => (
+  <header>
+    <a class="brand" href="/" aria-current={path === "/" ? "page" : undefined}>AgentClinic</a>
+    <nav aria-label="Main">
+      {links.map(([href, label]) => (
+        <a href={href} aria-current={path === href ? "page" : undefined}>{label}</a>
+      ))}
+    </nav>
+  </header>
 );

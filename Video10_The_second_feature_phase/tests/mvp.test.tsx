@@ -235,3 +235,57 @@ describe("dashboard", () => {
     expect(html).toContain('<span class="stat-value">1</span><span>Open appointments</span>');
   });
 });
+
+describe("UX polish", () => {
+  const html = async (path: string) => (await app.request(path)).text();
+
+  it("gives each page its own title", async () => {
+    expect(await html("/agents")).toContain("<title>Agents – AgentClinic</title>");
+    expect(await html("/dashboard")).toContain("<title>Staff dashboard – AgentClinic</title>");
+    const atlas = q.listAgents(db).find((a) => a.name === "Atlas")!;
+    expect(await html(`/agents/${atlas.id}`)).toContain("<title>Atlas – AgentClinic</title>");
+    expect(await html("/")).toContain("<title>AgentClinic</title>");
+  });
+
+  it("marks the current page in the nav", async () => {
+    const page = await html("/ailments");
+    expect(page).toContain('href="/ailments" aria-current="page"');
+    expect(page.match(/aria-current="page"/g)).toHaveLength(1);
+    const agent = await html(`/agents/${q.listAgents(db)[0].id}`);
+    expect(agent).toContain('href="/agents" aria-current="page"');
+  });
+
+  it("renders a styled 404 inside the layout", async () => {
+    for (const path of ["/nope", "/agents/9999"]) {
+      const res = await app.request(path);
+      const body = await res.text();
+      expect(res.status).toBe(404);
+      expect(body).toContain("Page not found");
+      expect(body).toContain("<nav");
+    }
+  });
+
+  it("makes tables accessible: caption, scoped headers, focusable scroll region", async () => {
+    const page = await html("/agents");
+    expect(page).toContain('<caption class="visually-hidden">All agents</caption>');
+    expect(page).toContain('<th scope="col">Name</th>');
+    expect(page).toContain('role="region"');
+    expect(page).toContain('tabindex="0"');
+  });
+
+  it("formats appointment times for people and keeps the machine value", async () => {
+    const when = future();
+    const id = q.createAppointment(db, q.listAgents(db)[0].id, q.listTherapists(db)[0].id, when) as number;
+    const page = await html(`/appointments/${id}`);
+    expect(page).toContain(`<time datetime="${when}">`);
+    expect(page).not.toContain(when.replace("T", " "));
+    expect(page).toContain("Scheduled");
+  });
+
+  it("shows empty states instead of empty tables", async () => {
+    db.exec("DELETE FROM agent_ailments; DELETE FROM agents;");
+    expect(await html("/agents")).toContain("No agents are registered yet.");
+    db.exec("DELETE FROM ailment_therapies; DELETE FROM therapies;");
+    expect(await html("/therapies")).toContain("No therapies are available yet.");
+  });
+});
