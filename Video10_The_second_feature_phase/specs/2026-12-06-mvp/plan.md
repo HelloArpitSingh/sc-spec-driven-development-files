@@ -72,8 +72,8 @@ Status: Groups 1–9 are implemented on the `mvp` branch. Group 10 lists follow-
 
 - Split `src/db/queries.ts` by entity and move `validateBooking` out of it
 - Shared test helper (`tests/helpers.ts`) and direct per-function query tests
-- Status transitions for appointments (complete/cancel) and automatic handling of past `scheduled` appointments
-- CSRF protection (Origin/Sec-Fetch-Site check) once auth is added
+- Status transitions for appointments (complete/cancel) and automatic handling of past `scheduled` appointments (decided: not in MVP)
+- CSRF protection (Origin/Sec-Fetch-Site check) and restricting `/appointments/:id` once auth is added
 - Replace N+1 therapy lookups on `/ailments` with one query
 - Pin `typescript` exactly; consider matching `@types/better-sqlite3` to `better-sqlite3`
 - Prettier (named in tech-stack, not yet installed)

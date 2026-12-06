@@ -59,17 +59,17 @@ The project is ESM (`"type": "module"`, `.js` extensions on relative imports) so
 ### Carry-over baselines
 Exact-pinned dependencies, `"strict": true` TypeScript, mobile-first CSS with custom properties.
 
-## Open Questions
+## Resolved Questions
 
-Not decided for the MVP; revisit before the next phase:
+Decided for the MVP; revisit as noted:
 
-1. Should booking prefer or filter therapists whose specialty matches the agent's ailments?
-2. Should past `scheduled` appointments auto-complete (or stop counting as open) and should staff be able to change status from the dashboard? The roadmap says "tables for staff to manage records"; the MVP is read-only
-3. Should appointments be time-zone aware (store UTC plus the user's zone) instead of server-local wall-clock?
-4. Should an agent be prevented from holding overlapping appointments with different therapists?
-5. Should `/appointments/:id` be reachable by anyone with the URL (current) or only via the agent or dashboard?
-6. Should agent status become a fixed set of values?
-7. Should ESM with `NodeNext` module resolution replace the current `Bundler` setting so tsc and Node agree?
+1. **Therapist matching** — manual. Any therapist can be chosen; specialty is descriptive only. Revisit if a specialty-to-ailment link is added to the schema
+2. **Past `scheduled` appointments / staff status changes** — left as is. The dashboard stays read-only and past `scheduled` rows still count as open. Revisit with Phase 6 or when auth exists
+3. **Time zones** — server-local wall-clock time, stored as the submitted string. Fine for a single-location demo; revisit if the app is deployed across zones
+4. **Overlapping appointments for one agent** — allowed. Only the therapist's slot is protected
+5. **Confirmation page visibility** — `/appointments/:id` is open to anyone with the URL. Ids are sequential and guessable; restrict access when auth is added
+6. **Agent status** — stays free text with no constraint
+7. **Module settings** — keep `moduleResolution: Bundler` with `.js` import extensions and `"type": "module"`; no move to `NodeNext`
 
 ## Context
 
