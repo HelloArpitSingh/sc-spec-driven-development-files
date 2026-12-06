@@ -8,6 +8,7 @@
 - Add staff dashboard with summary counts and agent, ailment and appointment tables (no auth yet)
 - Add site navigation, table/card/form styles and visible focus styles
 - Add Vitest tests for migrations, queries, routes, booking and dashboard
+- Fix production build (copy migrations, ESM with .js import extensions), run migrations at startup, strict booking date validation, unique therapist time slot, safer seeding and db:reset, linked form errors, single main landmark
 
 ## 2026-03-31
 - Revise roadmap phases for clarity and scope adjustments

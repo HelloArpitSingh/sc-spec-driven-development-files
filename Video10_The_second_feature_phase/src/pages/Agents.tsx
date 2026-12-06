@@ -1,6 +1,6 @@
-import { Layout } from "../components/Layout";
-import type { Agent, Ailment, Therapist, Therapy } from "../db/queries";
-import type { BookingErrors } from "../db/queries";
+import { Layout } from "../components/Layout.js";
+import type { Agent, Ailment, Therapist, Therapy } from "../db/queries.js";
+import type { BookingErrors } from "../db/queries.js";
 
 export function AgentsPage({ agents }: { agents: Agent[] }) {
   return (
@@ -50,10 +50,11 @@ export function AgentDetailPage({ agent, ailments, therapists, errors = {}, valu
         </ul>
       )}
       <h2>Book an appointment</h2>
-      <form method="post" action={`/agents/${agent.id}/appointments`} novalidate>
+      <form id="book" method="post" action={`/agents/${agent.id}/appointments#book`} novalidate>
         <div class="field">
           <label for="therapistId">Therapist</label>
-          <select id="therapistId" name="therapistId" aria-invalid={errors.therapistId ? "true" : undefined}>
+          <select id="therapistId" name="therapistId" aria-invalid={errors.therapistId ? "true" : undefined}
+            aria-describedby={errors.therapistId ? "therapistId-error" : undefined}>
             <option value="">Choose a therapist…</option>
             {therapists.map((t) => (
               <option value={String(t.id)} selected={values.therapistId === String(t.id)}>
@@ -61,13 +62,14 @@ export function AgentDetailPage({ agent, ailments, therapists, errors = {}, valu
               </option>
             ))}
           </select>
-          {errors.therapistId && <p class="error" role="alert">{errors.therapistId}</p>}
+          {errors.therapistId && <p class="error" id="therapistId-error"><strong>Error:</strong> {errors.therapistId}</p>}
         </div>
         <div class="field">
           <label for="scheduledAt">Date and time</label>
           <input id="scheduledAt" name="scheduledAt" type="datetime-local" value={values.scheduledAt ?? ""}
-            aria-invalid={errors.scheduledAt ? "true" : undefined} />
-          {errors.scheduledAt && <p class="error" role="alert">{errors.scheduledAt}</p>}
+            aria-invalid={errors.scheduledAt ? "true" : undefined}
+            aria-describedby={errors.scheduledAt ? "scheduledAt-error" : undefined} />
+          {errors.scheduledAt && <p class="error" id="scheduledAt-error"><strong>Error:</strong> {errors.scheduledAt}</p>}
         </div>
         <button type="submit">Book appointment</button>
       </form>

@@ -4,6 +4,8 @@ import { openDb, type Db } from "../src/db";
 import { migrate } from "../src/db/migrate";
 import * as q from "../src/db/queries";
 import Database from "better-sqlite3";
+import { readdirSync } from "node:fs";
+import { seed } from "../src/db/seed";
 
 let db: Db;
 let app: ReturnType<typeof createApp>;
@@ -34,7 +36,16 @@ describe("migrations and seed", () => {
 
   it("applies to a bare database", () => {
     const bare = new Database(":memory:");
-    expect(migrate(bare)).toHaveLength(3);
+    const files = readdirSync("src/db/migrations").filter((f) => f.endsWith(".sql"));
+    expect(migrate(bare)).toHaveLength(files.length);
+  });
+});
+
+describe("seed guard", () => {
+  it("does not reseed or throw when only some tables are populated", () => {
+    db.exec("DELETE FROM agents");
+    expect(seed(db)).toBe(false);
+    expect(q.listAilments(db).length).toBeGreaterThan(0);
   });
 });
 
@@ -55,6 +66,16 @@ describe("queries", () => {
     expect(q.validateBooking(db, { therapistId: "9999", scheduledAt: future() })).toHaveProperty("therapistId");
     expect(q.validateBooking(db, { therapistId: t, scheduledAt: "2000-01-01T10:00" })).toHaveProperty("scheduledAt");
     expect(q.validateBooking(db, { therapistId: t, scheduledAt: "garbage" })).toHaveProperty("scheduledAt");
+    // impossible dates and non-canonical shapes are rejected, not rolled over
+    for (const bad of ["2099-02-31T10:00", "2099-13-01T10:00", "2099-01-01T25:00", "2099-01-01T10:00:00", "2099-01-01T10:00Z"]) {
+      expect(q.validateBooking(db, { therapistId: t, scheduledAt: bad }), bad).toHaveProperty("scheduledAt");
+    }
+    expect(q.validateBooking(db, { therapistId: "1e0", scheduledAt: future() })).toHaveProperty("therapistId");
+  });
+
+  it("parses appointment times strictly", () => {
+    expect(q.parseAppointmentTime("2099-02-28T10:30")?.getMinutes()).toBe(30);
+    expect(q.parseAppointmentTime("2099-02-30T10:30")).toBeUndefined();
   });
 });
 
@@ -76,6 +97,7 @@ describe("pages", () => {
     expect(html).toContain("In treatment");
     expect(html).toContain("prompt fatigue");
     expect(html).toContain("Book an appointment");
+    expect(html).toContain("Context Spa Retreat"); // recommended therapy for a complaint
   });
 
   it("returns 404 for unknown or invalid agent ids", async () => {
@@ -86,10 +108,17 @@ describe("pages", () => {
   it("GET /ailments, /therapies and / respond", async () => {
     const ailments = await app.request("/ailments");
     expect(ailments.status).toBe(200);
-    expect(await ailments.text()).toContain("context-window claustrophobia");
+    const ailmentsHtml = await ailments.text();
+    expect(ailmentsHtml).toContain("context-window claustrophobia");
+    expect(ailmentsHtml).toContain("Recommended therapies: Context Spa Retreat, Summarization Mindfulness");
     const therapies = await app.request("/therapies");
     expect(therapies.status).toBe(200);
     expect(await therapies.text()).toContain("Context Spa Retreat");
+  });
+
+  it("home page has a single main landmark", async () => {
+    const html = await (await app.request("/")).text();
+    expect(html.match(/<main/g)).toHaveLength(1);
   });
 
   it("nav links to all sections", async () => {
@@ -148,9 +177,37 @@ describe("booking", () => {
   it("escapes user-supplied values on re-render", async () => {
     const res = await app.request(
       `/agents/${agentId()}/appointments`,
-      form({ therapistId: "<script>x</script>", scheduledAt: "<b>" }),
+      form({ therapistId: "1", scheduledAt: '"><script>x</script>' }),
     );
-    expect(await res.text()).not.toContain("<script>x</script>");
+    const html = await res.text();
+    expect(res.status).toBe(400);
+    expect(html).not.toContain("<script>x</script>");
+    expect(html).toContain("&lt;script&gt;x&lt;/script&gt;");
+  });
+
+  it("links errors to their fields for assistive tech", async () => {
+    const html = await (await app.request(`/agents/${agentId()}/appointments`, form({}))).text();
+    expect(html).toContain('aria-describedby="therapistId-error"');
+    expect(html).toContain('id="therapistId-error"');
+    expect(html).toContain('aria-describedby="scheduledAt-error"');
+  });
+
+  it("rejects a second booking of the same therapist slot with 409", async () => {
+    const when = future();
+    const agents = q.listAgents(db);
+    const first = await app.request(`/agents/${agents[0].id}/appointments`, form({ therapistId: therapistId(), scheduledAt: when }));
+    expect(first.status).toBe(303);
+    const second = await app.request(`/agents/${agents[1].id}/appointments`, form({ therapistId: therapistId(), scheduledAt: when }));
+    expect(second.status).toBe(409);
+    expect(await second.text()).toContain("already booked");
+    expect(q.listAppointments(db)).toHaveLength(1);
+  });
+
+  it("allows the same slot again after the first booking is cancelled", async () => {
+    const when = future();
+    const id = q.createAppointment(db, q.listAgents(db)[0].id, Number(therapistId()), when);
+    db.prepare("UPDATE appointments SET status = 'cancelled' WHERE id = ?").run(id);
+    expect(q.createAppointment(db, q.listAgents(db)[1].id, Number(therapistId()), when)).toEqual(expect.any(Number));
   });
 });
 
@@ -171,6 +228,9 @@ describe("dashboard", () => {
     const html = await res.text();
     expect(res.status).toBe(200);
     expect(html).toContain("Staff dashboard");
+    expect(html).toContain("Atlas"); // agents table
+    expect(html).toContain("prompt fatigue"); // ailments table
+    expect(html).toContain("/appointments/1"); // appointments table
     expect(html).toContain("Open appointments");
     expect(html).toContain('<span class="stat-value">1</span><span>Open appointments</span>');
   });

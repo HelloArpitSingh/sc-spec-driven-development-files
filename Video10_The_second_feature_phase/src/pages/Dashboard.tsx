@@ -1,5 +1,5 @@
-import { Layout } from "../components/Layout";
-import type { Agent, Ailment, Appointment, DashboardCounts } from "../db/queries";
+import { Layout } from "../components/Layout.js";
+import type { Agent, Ailment, Appointment, DashboardCounts } from "../db/queries.js";
 
 export interface DashboardProps {
   counts: DashboardCounts;

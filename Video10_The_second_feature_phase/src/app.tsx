@@ -1,14 +1,14 @@
 import { Hono } from "hono";
 import { serveStatic } from "@hono/node-server/serve-static";
-import type { Db } from "./db";
-import { getDb } from "./db";
-import * as q from "./db/queries";
-import { Home } from "./pages/Home";
-import { AgentsPage, AgentDetailPage } from "./pages/Agents";
-import { AilmentsPage } from "./pages/Ailments";
-import { TherapiesPage } from "./pages/Therapies";
-import { AppointmentPage } from "./pages/Appointment";
-import { DashboardPage } from "./pages/Dashboard";
+import type { Db } from "./db/index.js";
+import { getDb } from "./db/index.js";
+import * as q from "./db/queries.js";
+import { Home } from "./pages/Home.js";
+import { AgentsPage, AgentDetailPage } from "./pages/Agents.js";
+import { AilmentsPage } from "./pages/Ailments.js";
+import { TherapiesPage } from "./pages/Therapies.js";
+import { AppointmentPage } from "./pages/Appointment.js";
+import { DashboardPage } from "./pages/Dashboard.js";
 
 const parseId = (v: string): number | undefined => (/^\d+$/.test(v) ? Number(v) : undefined);
 
@@ -50,6 +50,10 @@ export function createApp(getDatabase: () => Db) {
       return c.html(<AgentDetailPage {...detailProps(db, agent)} errors={errors} values={values} />, 400);
     }
     const apptId = q.createAppointment(db, agent.id, Number(values.therapistId), values.scheduledAt!);
+    if (apptId === "conflict") {
+      const conflict = { scheduledAt: "That therapist is already booked at this time. Please choose another." };
+      return c.html(<AgentDetailPage {...detailProps(db, agent)} errors={conflict} values={values} />, 409);
+    }
     return c.redirect(`/appointments/${apptId}`, 303);
   });
 
@@ -74,7 +78,7 @@ export function createApp(getDatabase: () => Db) {
       <DashboardPage
         counts={q.dashboardCounts(db)}
         agents={q.listAgents(db)}
-        ailments={q.listAilments(db).map((a) => ({ ...a, agentCount: q.agentsForAilment(db, a.id).length }))}
+        ailments={q.listAilmentsWithAgentCount(db)}
         appointments={q.listAppointments(db)}
       />,
     );

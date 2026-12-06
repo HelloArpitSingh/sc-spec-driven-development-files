@@ -1,5 +1,5 @@
-import { Layout } from "../components/Layout";
-import type { Appointment } from "../db/queries";
+import { Layout } from "../components/Layout.js";
+import type { Appointment } from "../db/queries.js";
 
 export function AppointmentPage({ appointment: a }: { appointment: Appointment }) {
   return (

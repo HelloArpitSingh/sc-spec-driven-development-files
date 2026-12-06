@@ -29,8 +29,11 @@ const therapists = [
 ] as const;
 
 export function seed(db: Database): boolean {
-  const { n } = db.prepare("SELECT COUNT(*) AS n FROM agents").get() as { n: number };
-  if (n > 0) return false;
+  const tables = ["agents", "ailments", "therapies", "therapists"];
+  const populated = tables.some(
+    (t) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n > 0,
+  );
+  if (populated) return false;
 
   db.transaction(() => {
     const addAilment = db.prepare("INSERT INTO ailments (name, description) VALUES (?, ?)");

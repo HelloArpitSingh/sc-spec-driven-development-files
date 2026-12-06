@@ -1,5 +1,5 @@
-import { Layout } from "../components/Layout";
-import type { Ailment, Therapy } from "../db/queries";
+import { Layout } from "../components/Layout.js";
+import type { Ailment, Therapy } from "../db/queries.js";
 
 export function AilmentsPage({ ailments }: { ailments: (Ailment & { therapies: Therapy[] })[] }) {
   return (

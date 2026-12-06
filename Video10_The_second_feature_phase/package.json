@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "dist/index.js",
+  "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('node:fs').cpSync('src/db/migrations','dist/db/migrations',{recursive:true})\"",
     "db:reset": "tsx src/db/reset.ts",
     "dev": "tsx watch src/index.tsx",
     "typecheck": "tsc --noEmit",

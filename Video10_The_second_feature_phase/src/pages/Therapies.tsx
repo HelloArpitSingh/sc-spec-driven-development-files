@@ -1,5 +1,5 @@
-import { Layout } from "../components/Layout";
-import type { Therapy } from "../db/queries";
+import { Layout } from "../components/Layout.js";
+import type { Therapy } from "../db/queries.js";
 
 export function TherapiesPage({ therapies }: { therapies: Therapy[] }) {
   return (

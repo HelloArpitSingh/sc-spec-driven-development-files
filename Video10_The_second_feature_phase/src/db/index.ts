@@ -1,8 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
-import { migrate } from "./migrate";
-import { seed } from "./seed";
+import { migrate } from "./migrate.js";
+import { seed } from "./seed.js";
 
 export type Db = Database.Database;
 

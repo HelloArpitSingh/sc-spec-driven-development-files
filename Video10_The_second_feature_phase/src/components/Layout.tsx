@@ -1,7 +1,7 @@
 import type {FC, PropsWithChildren} from "hono/jsx";
-import {Header} from "./Header";
-import {Footer} from "./Footer";
-import {Main} from "./Main";
+import {Header} from "./Header.js";
+import {Footer} from "./Footer.js";
+import {Main} from "./Main.js";
 
 export const Layout: FC<PropsWithChildren> = ({ children }) => (
   <html lang="en">
