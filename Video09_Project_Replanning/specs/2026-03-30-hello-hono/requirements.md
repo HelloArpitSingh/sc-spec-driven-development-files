@@ -7,7 +7,7 @@ Install and configure Hono with a `tsx` dev server. Expose a single `/` route th
 ## Out of Scope
 
 - No shared layout or navigation (Phase 2)
-- No test framework setup (Vitest deferred to a later phase)
+- No CI test runner (tests run locally via `npm test`)
 - No database or additional routes
 - No CI/CD pipeline
 
@@ -18,6 +18,12 @@ Record the exact Hono version in `package.json` with no range prefix (e.g., `"ho
 
 ### Enforce strict TypeScript
 `tsconfig.json` must include `"strict": true`. This is non-negotiable from the first commit so the codebase never accumulates loose types.
+
+### Validate with Vitest
+Vitest is the project's validation tool (see `specs/tech-stack.md`). The Hono app is defined and exported from `src/app.tsx` (no server side effects) so tests can call `app.request()` directly; `src/index.tsx` only binds the app to a port.
+
+### Responsive from the start
+The layout is responsive by default (see `specs/tech-stack.md`): `Layout` includes the viewport meta tag, and `static/style.css` is mobile-first, using CSS custom properties, relative units, and fluid `clamp()` spacing and type. The page must not scroll horizontally at any width.
 
 ## Context
 

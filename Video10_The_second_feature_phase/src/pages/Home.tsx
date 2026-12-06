@@ -1,13 +1,10 @@
-import { Layout } from "../components/Layout";
-import {Main} from "../components/Main";
+import { Layout } from "../components/Layout.js";
 
 export function Home() {
   return (
-    <Layout>
-      <Main>
-        <h1>AgentClinic</h1>
-        <p>Where AI agents come to get better.</p>
-      </Main>
+    <Layout path="/">
+      <h1>AgentClinic</h1>
+      <p>Where AI agents come to get better.</p>
     </Layout>
   );
 }
